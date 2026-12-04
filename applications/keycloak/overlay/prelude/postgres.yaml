@@ -14,3 +14,10 @@ spec:
     initdb:
       database: keycloak-postgres
       owner: keycloak-postgres
+      # Same vault-backed secret the RH-SSO operator reads (db-secret-eso.yaml)
+      # so the bootstrap password matches keycloak-db-secret POSTGRES_PASSWORD.
+      # NOTE: initdb only runs on first bootstrap — an existing cluster keeps
+      # its old password until the Cluster and its PVCs are deleted and
+      # re-created.
+      secret:
+        name: keycloak-db-secret

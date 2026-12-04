@@ -1,59 +1,31 @@
 ---
 # Source: keycloak-auth/templates/keycloak.yaml
+# RH-SSO 7.6 operator (rhsso-operator) — keycloak.org/v1alpha1.
+# The OCP 5.x catalogs do not carry rhbk-operator (k8s.keycloak.org/v2alpha1),
+# so this CR was rewritten for the RH-SSO operator's API.
+# Dropped vs the old rhbk CR:
+#   spec.db            -> keycloak-db-secret contract (db-secret-eso.yaml)
+#   spec.hostname/http -> operator creates its own Route (externalAccess)
+#   spec.ingress       -> externalAccess.enabled
+#   spec.transaction,
+#   spec.additionalOptions -> no v1alpha1 equivalents
+#   spec.unsupported.podTemplate (prelude login theme mounts + Java4Shell
+#       JDK_JAVA_OPTIONS) -> follow-up: re-wire via
+#       keycloakDeploymentSpec.experimental.volumes once the sso76 server's
+#       theme directory is confirmed inside the running pod
+#       (theme-configmap.yaml kept in the overlay for that).
 apiVersion: keycloak.org/v1alpha1
 kind: Keycloak
 metadata:
   name: keycloak
+  labels:
+    app: sso
   annotations:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  db:
-    vendor: postgres
-    database: keycloak-postgres
-    host: keycloak-postgres-rw
-    usernameSecret:
-      name: keycloak-postgres-app
-      key: username
-    passwordSecret:
-      name: keycloak-postgres-app
-      key: password
-  hostname:
-    strict: false
-    strictBackchannel: false
-  http:
-    httpEnabled: False
-    tlsSecret: keycloak-internal-tls
-  ingress:
-    enabled: false
   instances: 2
-  transaction:
-    xaEnabled: true
-  additionalOptions:
-    - name: enable-recovery
-      value: 'true'
-  unsupported:
-    podTemplate:
-      spec:
-        containers:
-          # Java4Shell (CVE-2026-114938) mitigation: disable the vulnerable
-          # AVX-512 Base64 intrinsic until the rhbk base image ships a patched
-          # OpenJDK (calif.io/java4shell#recommendations + OpenJDK advisory
-          # 2026-11-17). Remove once the image is patched.
-          # name: keycloak is REQUIRED: this rhbk operator appends a name-less
-          # fragment carrying env as a second container (SSA fails with
-          # containers[1].name/image Required) instead of merging it.
-          - name: keycloak
-            env:
-              - name: JDK_JAVA_OPTIONS
-                value: -XX:-UseBASE64Intrinsics
-            volumeMounts:
-              - name: prelude-theme
-                mountPath: /opt/keycloak/themes/prelude/login/theme.properties
-                subPath: theme.properties
-              - name: prelude-theme
-                mountPath: /opt/keycloak/themes/prelude/login/resources/css/styles.css
-                subPath: styles.css
-        volumes:
-          - name: prelude-theme
-            configMap:
-              name: keycloak-theme-prelude
+  externalAccess:
+    enabled: true
+    tlsTermination: reencrypt
+  externalDatabase:
+    enabled: true
