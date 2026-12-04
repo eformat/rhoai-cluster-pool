@@ -101,7 +101,7 @@ spec:
           image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.5
           args:
             - --provider=oidc
-            - --oidc-issuer-url=https://keycloak-keycloak.apps.sno.sandbox1254.opentlc.com/realms/coco-coco-m6wl4-gfqch
+            - --oidc-issuer-url=https://keycloak-keycloak.apps.sno.sandbox3593.opentlc.com/realms/coco-coco-m6wl4-gfqch
             - --client-id=openshell-dashboard
             - --redirect-url=https://openshell-dashboard.apps.coco-m6wl4-gfqch.sandbox1832.opentlc.com/oauth2/callback
             - --upstream=http://127.0.0.1:8080/
@@ -127,7 +127,7 @@ spec:
             # both); with no post_logout_redirect_uri it kills the SSO
             # session and returns 204, so the realm-job's
             # post.logout.redirect.uris is not involved in this flow.
-            - --backend-logout-url=https://keycloak-keycloak.apps.sno.sandbox1254.opentlc.com/realms/coco-coco-m6wl4-gfqch/protocol/openid-connect/logout?id_token_hint={id_token}&client_id=openshell-dashboard
+            - --backend-logout-url=https://keycloak-keycloak.apps.sno.sandbox3593.opentlc.com/realms/coco-coco-m6wl4-gfqch/protocol/openid-connect/logout?id_token_hint={id_token}&client_id=openshell-dashboard
             # Bootstrap auth endpoints must be PUBLIC (chicken-and-egg): the
             # SPA needs /auth/config to know how to log in/out, and /auth/whoami
             # must answer 401 JSON for dead sessions. A 302-to-Keycloak on a

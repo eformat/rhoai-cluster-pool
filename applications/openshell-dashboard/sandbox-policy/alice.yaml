@@ -36,11 +36,11 @@ network_policies:
   keycloak:
     name: Hub Keycloak
     endpoints:
-      - { host: keycloak-keycloak.apps.sno.sandbox1254.opentlc.com, port: 443 }
+      - { host: keycloak-keycloak.apps.sno.sandbox3593.opentlc.com, port: 443 }
   kbs:
     name: Trustee KBS (attestation)
     endpoints:
-      - { host: kbs.apps.sno.sandbox1254.opentlc.com, port: 443 }
+      - { host: kbs.apps.sno.sandbox3593.opentlc.com, port: 443 }
   gateway:
     name: OpenShell gateway (sandbox callback)
     endpoints:

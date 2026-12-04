@@ -31,7 +31,7 @@ spec:
     # Route hostname — the AA in the pod VM connects via the hub route, so the
     # serving cert SAN must cover it or rustls hostname verification fails
     # (CreateContainerError in CoCo pods).
-    - kbs.apps.sno.sandbox1254.opentlc.com
+    - kbs.apps.sno.sandbox3593.opentlc.com
   issuerRef:
     name: kbs-self-signed-issuer
     kind: Issuer
@@ -46,7 +46,7 @@ spec:
   # coco-urls-hub policy looks up $kbs.spec.host to publish KBS_URL to
   # vault; with subdomain-only spec.host is empty and the URL renders as
   # https://<no value>, breaking the initdata rendered by the spokes.
-  host: kbs.apps.sno.sandbox1254.opentlc.com
+  host: kbs.apps.sno.sandbox3593.opentlc.com
   port:
     targetPort: 8080
   to:

@@ -78,7 +78,7 @@ server:
   # The CLI logs in with `openshell gateway login` (public openshell-cli
   # client).
   oidc:
-    issuer: https://keycloak-keycloak.apps.sno.sandbox1254.opentlc.com/realms/coco-coco-m6wl4-gfqch
+    issuer: https://keycloak-keycloak.apps.sno.sandbox3593.opentlc.com/realms/coco-coco-m6wl4-gfqch
     audience: openshell-dashboard
     rolesClaim: roles
     adminRole: openshell-admin

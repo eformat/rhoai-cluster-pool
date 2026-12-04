@@ -183,7 +183,7 @@ Notes:
 ## Topology
 
 ```text
-HUB SNO (sno.sandbox1254.opentlc.com)
+HUB SNO (sno.sandbox3593.opentlc.com)
 ├── Keycloak (SSO/realms)              ◄── ③ OIDC: per-spoke agent realms
 ├── trustee/KBS (ClusterIP :8080)      ◄── ① ATTESTATION (pod VM dials IN)
 │   └── route: kbs.apps.sno...             + openshell-dashboard client
@@ -371,8 +371,8 @@ oc -n imperative get cm initdata -o jsonpath='{.data.RAW_HASH}'   # must match
 
 # KBS serving cert SAN — must cover the route hostname (the AA's rustls
 # does hostname verification; a SAN miss = CreateContainerError):
-openssl s_client -connect kbs.apps.sno.sandbox1254.opentlc.com:443 \
-  -servername kbs.apps.sno.sandbox1254.opentlc.com </dev/null 2>/dev/null \
+openssl s_client -connect kbs.apps.sno.sandbox3593.opentlc.com:443 \
+  -servername kbs.apps.sno.sandbox3593.opentlc.com </dev/null 2>/dev/null \
   | openssl x509 -noout -ext subjectAltName        # needs DNS:kbs.apps.sno.<domain>
 
 # Attestation round-trip: the pod VM's CDH/AA must hit the KBS (hub):
