@@ -5,5 +5,6 @@ resources:
   - ../../base
   - postgres.yaml
   - keycloak.yaml
+  - db-secret.yaml
   - db-secret-eso.yaml
   - theme-configmap.yaml
