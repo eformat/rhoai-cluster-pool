@@ -4,16 +4,23 @@
 # The OCP 5.x catalogs do not carry rhbk-operator (k8s.keycloak.org/v2alpha1),
 # so this CR was rewritten for the RH-SSO operator's API.
 # Dropped vs the old rhbk CR:
-#   spec.db            -> keycloak-db-secret contract (db-secret-eso.yaml)
+#   spec.db            -> keycloak-db-secret contract (db-secret.yaml + ESO)
 #   spec.hostname/http -> operator creates its own Route (externalAccess)
 #   spec.ingress       -> externalAccess.enabled
 #   spec.transaction,
 #   spec.additionalOptions -> no v1alpha1 equivalents
-#   spec.unsupported.podTemplate (prelude login theme mounts + Java4Shell
-#       JDK_JAVA_OPTIONS) -> follow-up: re-wire via
-#       keycloakDeploymentSpec.experimental.volumes once the sso76 server's
-#       theme directory is confirmed inside the running pod
-#       (theme-configmap.yaml kept in the overlay for that).
+# The old rhbk spec.unsupported.podTemplate (Java4Shell env + prelude theme
+# mounts) is reproduced via keycloakDeploymentSpec.experimental:
+#   env     -> JDK_JAVA_OPTIONS (user envs override operator envs,
+#              MergeEnvs); flag verified accepted by the image's JVM
+#              (OpenJDK 11.0.33, sso76-openshift-rhel8) — keep until the
+#              advisory confirms 11 is unaffected / image ships patched.
+#   volumes -> one projected volume per item; operator applies the same
+#              KeyToPath list to each configMap source (pkg/model/
+#              keycloak_deployment.go addVolumesFromKeycloakCR), mounting
+#              the prelude login theme under the WildFly themes root
+#              /opt/eap/themes (verified in-image; replaces rhbk's
+#              /opt/keycloak/themes).
 apiVersion: keycloak.org/v1alpha1
 kind: Keycloak
 metadata:
@@ -29,3 +36,22 @@ spec:
     tlsTermination: reencrypt
   externalDatabase:
     enabled: true
+  keycloakDeploymentSpec:
+    experimental:
+      env:
+        # Java4Shell (CVE-2026-114938) mitigation: disable the AVX-512 Base64
+        # intrinsic. Harmless on this image's OpenJDK 11.0.33 (flag verified
+        # accepted); remove once the advisory confirms 11 is unaffected.
+        - name: JDK_JAVA_OPTIONS
+          value: "-XX:-UseBASE64Intrinsics"
+      volumes:
+        items:
+          - name: prelude-theme
+            mountPath: /opt/eap/themes/prelude/login
+            configMaps:
+              - keycloak-theme-prelude
+            items:
+              - key: theme.properties
+                path: theme.properties
+              - key: styles.css
+                path: resources/css/styles.css
