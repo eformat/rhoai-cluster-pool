@@ -22,6 +22,6 @@ metadata:
 spec:
   channel: stable
   installPlanApproval: Automatic
-  name: rhbk-operator
+  name: rhsso-operator
   source: redhat-operators
   sourceNamespace: openshift-marketplace
