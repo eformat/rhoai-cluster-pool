@@ -42,7 +42,7 @@ spec:
                       clientSecret:
                         name: openid-client-secret
                       extraScopes: []
-                      issuer: {{ (fromSecret "openshift-config" "openid-client-secret" "KEYCLOAK_URL") | base64dec }}/realms/{{hub .ManagedClusterLabels.name hub}}
+                      issuer: {{ (fromSecret "openshift-config" "openid-client-secret" "KEYCLOAK_URL") | base64dec }}/auth/realms/{{hub .ManagedClusterLabels.name hub}}
                     type: OpenID
           pruneObjectBehavior: None
           remediationAction: inform
@@ -62,7 +62,7 @@ spec:
                   name: cluster
                 spec:
                   authentication:
-                    logoutRedirect: {{ (fromSecret "openshift-config" "openid-client-secret" "KEYCLOAK_URL") | base64dec }}/realms/{{hub .ManagedClusterLabels.name hub}}/protocol/openid-connect/logout?client_id={{ (fromSecret "openshift-config" "openid-client-secret" "CLIENT_ID") | base64dec }}
+                    logoutRedirect: {{ (fromSecret "openshift-config" "openid-client-secret" "KEYCLOAK_URL") | base64dec }}/auth/realms/{{hub .ManagedClusterLabels.name hub}}/protocol/openid-connect/logout?client_id={{ (fromSecret "openshift-config" "openid-client-secret" "CLIENT_ID") | base64dec }}
           pruneObjectBehavior: None
           remediationAction: inform
           severity: high
