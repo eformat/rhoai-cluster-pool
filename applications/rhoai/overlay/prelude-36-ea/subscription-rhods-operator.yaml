@@ -7,5 +7,5 @@ spec:
   channel: stable-3.x
   installPlanApproval: Automatic
   name: rhods-operator
-  source: rhoai-catalog-nightly #source: redhat-operators
+  source: redhat-operators #source: rhoai-catalog-nightly
   sourceNamespace: openshift-marketplace
