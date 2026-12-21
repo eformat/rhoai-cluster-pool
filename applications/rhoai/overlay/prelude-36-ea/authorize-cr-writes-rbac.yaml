@@ -1,0 +1,89 @@
+---
+# Grant the RHOAI platform service accounts permission to pass the Cluster
+# Observability Operator write-gate on observability CRs.
+#
+# Background: the COO shipped with the RHOAI 3.6 GA upgrade (2026-12-20) adds a
+# cluster-wide ValidatingAdmissionPolicy
+# (authorize-cr-writes.observability.openshift.io, owner: observability-operator)
+# that DENIES any CREATE/UPDATE/DELETE on perses.dev (perses, persesdatasources,
+# persesdashboards) and monitoring.rhobs (monitoringstacks, servicemonitors,
+# prometheuses, alertmanagers, thanosrulers) objects unless the writer's RBAC
+# allows the same verb on a SYNTHETIC resource of the same name in the synthetic
+# group authorization.observability.openshift.io, in the object's namespace
+# (the policy runs an in-process CEL authorizer check; for cross-namespace
+# selectors on servicemonitors/monitoringstacks it additionally checks the
+# /crossnamespace and /clusterrolebindings subresources).
+#
+# Every platform controller involved has its OWN service account, and all of
+# them were denied since the COO upgrade (verified via 26h error-log scan):
+#   - rhods-operator-controller-manager  (DSCI: data-science-collector-monitor
+#     ServiceMonitor; DSC deploy actions)
+#   - dashboard-operator                 (DSC DashboardReady: dashboard-0-*
+#     PersesDashboards in redhat-ods-monitoring)
+#   - kserve-module-controller-manager   (DSC KserveReady: dashboard-2-llm-d-*
+#     PersesDashboard in redhat-ods-monitoring)
+#   - maas-controller                    (monitoring.rhobs ServiceMonitors in
+#     USER namespaces, e.g. user-*/aigw-*)
+# A ClusterRole is required (not a namespace Role) because the gated writes span
+# redhat-ods-monitoring AND per-user namespaces; these four are platform SAs,
+# so the cluster scope is proportionate. The DSC/DSCI DeployFailed conditions
+# mirror the module CR statuses, which is why the failures surface there even
+# though the writes happen in the module controllers.
+#
+# The rules mirror the synthetic-group rules of the COO's own controller
+# ClusterRole (cluster-observability-op-<hash>), scoped to the kinds these
+# controllers actually write (perses trio + monitoringstacks + servicemonitors).
+# observabilityinstallers and prometheuses/alertmanagers synthetic grants are
+# deliberately omitted — nothing here writes those.
+#
+# The ArgoCD application controller (global-policy-argocd-application-controller)
+# runs as cluster-admin and already passes the VAP; our SSA partial overrides
+# (monitoringstack-resources.yaml, perses-resources.yaml) and the dashboard
+# apps therefore need no grant of their own.
+#
+# NOTE: oc auth can-i gives a false "no" on this synthetic group (it is not a
+# discoverable API); verify grants with a raw SubjectAccessReview instead.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: authorize-cr-writes
+rules:
+  - apiGroups: ["authorization.observability.openshift.io"]
+    resources:
+      - monitoringstacks
+      - monitoringstacks/crossnamespace
+      - monitoringstacks/clusterrolebindings
+    verbs: ["create", "update", "delete"]
+  - apiGroups: ["authorization.observability.openshift.io"]
+    resources:
+      - servicemonitors
+      - servicemonitors/crossnamespace
+    verbs: ["create", "update", "delete"]
+  - apiGroups: ["authorization.observability.openshift.io"]
+    resources:
+      - perses
+      - persesdatasources
+      - persesdashboards
+    verbs: ["create", "update", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: authorize-cr-writes
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: authorize-cr-writes
+subjects:
+  - kind: ServiceAccount
+    name: redhat-ods-operator-controller-manager
+    namespace: redhat-ods-operator
+  - kind: ServiceAccount
+    name: dashboard-operator
+    namespace: redhat-ods-applications
+  - kind: ServiceAccount
+    name: kserve-module-controller-manager
+    namespace: redhat-ods-applications
+  - kind: ServiceAccount
+    name: maas-controller
+    namespace: redhat-ods-applications
