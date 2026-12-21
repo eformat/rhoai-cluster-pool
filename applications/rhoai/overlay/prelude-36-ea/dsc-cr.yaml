@@ -23,8 +23,11 @@ spec:
     dashboard:
       standard:
         managementState: Managed
-    feastoperator:
-      managementState: Managed
+    data:
+      featureStore:
+        managementState: Managed
+      dataRegistry:
+        managementState: Managed
     kserve:
       managementState: Managed
       nim:
