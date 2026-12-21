@@ -58,6 +58,13 @@ rules:
     resources:
       - servicemonitors
       - servicemonitors/crossnamespace
+      # The data-science-collector ServiceMonitor uses spec.endpoints[].bearerTokenFile,
+      # which trips the VAP's extra subresource check (validation[4]): writes to SMs with
+      # bearerTokenFile additionally require servicemonitors/bearertokenfile in this
+      # group (create/update only; DELETE skips it). COO's own role lacks this rule
+      # because COO's SMs use authorization.credentials instead — upstream odh SM
+      # templates still use bearerTokenFile.
+      - servicemonitors/bearertokenfile
     verbs: ["create", "update", "delete"]
   - apiGroups: ["authorization.observability.openshift.io"]
     resources:
