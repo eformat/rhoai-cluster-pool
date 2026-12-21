@@ -1,5 +1,5 @@
 ---
-apiVersion: datasciencecluster.opendatahub.io/v2
+apiVersion: datasciencecluster.opendatahub.io/v3
 kind: DataScienceCluster
 metadata:
   name: default-dsc
@@ -17,22 +17,23 @@ spec:
       managementState: Managed
       modelsAsAService:
         managementState: Managed
-    dashboard:
+    aiHub:
       managementState: Managed
+      instancesNamespace: rhoai-model-registries
+    dashboard:
+      standard:
+        managementState: Managed
     feastoperator:
       managementState: Managed
     kserve:
       managementState: Managed
       nim:
-        airGapped: false
         managementState: Managed
       rawDeploymentServiceConfig: Headed
     kueue:
       defaultClusterQueueName: default
       defaultLocalQueueName: default
       managementState: Unmanaged
-    llamastackoperator:
-      managementState: Removed
     mlflowoperator:
       managementState: Managed
     modelregistry:
@@ -49,24 +50,7 @@ spec:
     trainingoperator:
       managementState: Removed
     trustyai:
-      # eval.lmeval removed for RHOAI 3.6.0-ea.2: the DSC CRD still declares
-      # permitOnline/permitCodeExecution as string enum allow|deny, but the EA2
-      # operator's typed apply of the TrustyAI component CR expects booleans
-      # (default false) — passing "deny" fails the whole DSC apply
-      # ("expected boolean, got &{deny}"). The component CRD defaults
-      # (permitCodeExecution=false, permitOnline=false) carry the same deny
-      # semantics, so dropping the block restores DSC Ready.
-      # mcpGuardrailsMode=false (2026-10-25): the component CRD docs say it
-      # "deploys only the NeMo Guardrails service" and TAKES PRECEDENCE over
-      # EnabledServices when enabled (effectiveEnabledServices() in the
-      # trustyai-operator-module) — with true it forced
-      # --enable-services=NEMO_GUARDRAILS and EvalHub could never be enabled.
-      # The services are now selected on the TrustyAI component CR
-      # (evalhub.yaml: evalHub + nemoGuardrails — guardrails stay enabled for
-      # the Gen AI playground, RHOAIENG-85769).
       managementState: Managed
-      mcpGuardrailsMode: false
     workbenches:
       managementState: Managed
       workbenchNamespace: rhods-notebooks
-
