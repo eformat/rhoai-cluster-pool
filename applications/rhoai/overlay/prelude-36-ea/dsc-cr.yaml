@@ -39,9 +39,6 @@ spec:
       managementState: Unmanaged
     mlflowoperator:
       managementState: Managed
-    modelregistry:
-      managementState: Managed
-      registriesNamespace: rhoai-model-registries
     ogx:
       managementState: Managed
     ray:
@@ -50,8 +47,6 @@ spec:
       managementState: Removed
     trainer:
       managementState: Managed
-    trainingoperator:
-      managementState: Removed
     trustyai:
       managementState: Managed
     workbenches:
